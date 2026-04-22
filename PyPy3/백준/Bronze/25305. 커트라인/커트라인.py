@@ -1,0 +1,5 @@
+mii=lambda:map(int,input().split())
+N,K=mii()
+l=list(mii())
+l.sort()
+print(l[-K])
