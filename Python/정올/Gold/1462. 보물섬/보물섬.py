@@ -1,5 +1,7 @@
 from collections import deque
 
+# y,x 좌표를 출발점으로 하는 bfs 탐색, 
+# return 값은 출발점 (y,x)로 부터 가장 먼 지점에 도착한 시간
 def bfs(y,x):
     Q=deque([(y,x,0)])
     visited[y][x]=True
@@ -18,10 +20,12 @@ def bfs(y,x):
 
     return h
 
+#모든 'L'을 출발점으로 bfs() 탐색을 하고 가장 긴 거리를 구하면 정답.
 H,W=map(int,input().split())
 arr=[list(input()) for _ in range(H)]
 
 ans=0
+#입력 지도에서 'L'을 출발점으로 bfs 탐색
 for y in range(H):
     for x in range(W):
         if arr[y][x]=='L':
