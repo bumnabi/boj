@@ -10,6 +10,9 @@ print=sys.stdout.write
 L,N,K=map(int,input().split())
 light=list(map(int,input().split()))
 
+#마지막 가로등 L이 무지막지하게 크기 때문에 list로 visited를 선언할 수 없다.
+#최대  k개 만큼만 답을 구하면 되기 때문에 visited를 dictionary로 관리하고
+#K개가 될때 bfs 탐색을 그만해도 된다.
 visited={}
 Q=deque()
 
