@@ -1,32 +1,34 @@
-#dfs 함수
-#idx : 무게추 idx ( 넣거나, 안넣거나, 반대편에 넣거나)
-#w : 현재 무게
-def dfs(idx,w):
+import sys
+input = sys.stdin.readline
 
-    if (idx,w) in visited: return 
-    visited[(idx,w)]=True
-    dp[w]=1
-    if idx<N:
-        dfs(idx+1,w+weight[idx-1])
-        dfs(idx+1,w)
-        dfs(idx+1,abs(w-weight[idx-1]))
+# 1. 입력 처리
+N = int(input())
+weights = list(map(int, input().split()))
+M = int(input())
+queries = list(map(int, input().split()))
 
-#입력
-N=int(input())
-weight=list(map(int,input().split()))
+# 추들로 만들 수 있는 최대 무게
+max_weight = sum(weights)
 
-M=int(input())
-query=list(map(int,input().split()))
+# dp[i][w]: i번째 추까지 사용했을 때 무게 w를 측정할 수 있는지 여부
+dp = [[False] * (max_weight + 1) for _ in range(N + 1)]
+dp[0][0] = True  # 추를 하나도 사용하지 않으면 0g 측정 가능
 
-#dp 선언
-dp=[0]*40001
-visited= {}
-#dfs 호출
-dfs(0,0)
+# 2. DP 테이블 채우기
+for i in range(N):
+    cur_w = weights[i]
+    for w in range(max_weight + 1):
+        if dp[i][w]:
+            dp[i + 1][w] = True                     # 추를 사용하지 않음
+            dp[i + 1][w + cur_w] = True             # 구슬 반대편에 올림
+            dp[i + 1][abs(w - cur_w)] = True        # 구슬과 같은 편에 올림
 
-#정답 출력
-ans=[]
-for q in query:
-    ans.append('Y' if dp[q] else 'N')
+# 3. 구슬 무게 확인 및 출력
+ans = []
+for q in queries:
+    if q <= max_weight and dp[N][q]:
+        ans.append('Y')
+    else:
+        ans.append('N')
 
 print(*ans)
