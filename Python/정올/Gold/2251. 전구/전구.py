@@ -6,7 +6,13 @@ N=int(input())
 s1=list(map(int,input().split()))
 s2=list(map(int,input().split()))
 
-#스위츠 상태 구성 (스위치idx,전구idx,스위치번호)
+# 문제의 예시를 바탕으로 한 상태 값
+# 0,4,2
+# 1,0,4
+# 2,2,1
+# 3,1,5
+# 4,3,3
+# 상태 값 구성 (스위치idx,전구idx,스위치번호)
 arr=[[] for i in range(N)] 
 for i in range(N):
     arr[i].append(i)
@@ -24,11 +30,12 @@ for i in range(N):
     record[i]=[1,i,arr[i][2]]
     # record[i]=i
     for j in range(i):
+        # 교차되지 않는 전선일 때
         if arr[j][0]<arr[i][0] and arr[j][1]<arr[i][1]:
+            # dp 갱신이 가능 한 경우에(현재보다 더 연결선이 많은 경우)
             if dp[j]+1>dp[i]:
                 dp[i]=dp[j]+1
                 record[i]=[dp[i],j,arr[i][2]]
-                # record[i]=j
 
 #역 추적 : 최대 길이를 가진 인덱스부터 시작해서 이전 인덱스를 따라가며 스위치 번호를 기록
 m=max(dp)
