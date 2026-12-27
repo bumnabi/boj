@@ -1,40 +1,47 @@
 import sys
-input=sys.stdin.readline
+from bisect import bisect_left
 
-#입력
-N=int(input())
-s1=list(map(int,input().split()))
-s2=list(map(int,input().split()))
+input = sys.stdin.readline
 
-#전구번호 -> 전구 위치
-pos=[0]*(N+1)
+# 입력
+N = int(input())
+s1 = list(map(int, input().split()))
+s2 = list(map(int, input().split()))
+
+# 전구 번호 -> 전구 위치
+pos = [0] * (N + 1)
 for i in range(N):
-    pos[s2[i]]=i
+    pos[s2[i]] = i
 
-#각 스위치에 연결된 전구 위치만 1차원 리스트로 저장
+# 각 스위치에 연결된 전구 위치 리스트
 b = [pos[num] for num in s1]
 
-parent=[-1]*N
-dp=[1]*N
+tails = []       # 길이가 k+1인 증가 부분 수열의 최소 마지막 값
+tails_idx = []   # tails[k]에 해당하는 원본 리스트(b)의 인덱스
+parent = [-1] * N  # 역추적용 이전 인덱스 기록
+
 for i in range(N):
-    parent[i]=-1
-    for j in range(i):
-        # 교차되지 않는 전선일 때
-        if  b[j]<b[i] and dp[i]<dp[j]+1:
-            # dp 갱신이 가능 한 경우에(현재보다 더 연결선이 많은 경우)
-            dp[i]=dp[j]+1
-            parent[i]=j
+    idx = bisect_left(tails, b[i])
 
-#역 추적 : 최대 길이를 가진 인덱스부터 시작해서 이전 인덱스를 따라가며 스위치 번호를 기록
-m=max(dp)
-idx=dp.index(m)
-#idx = dp.index(max(dp)) 즉, 최대값을 얻을 수 있는 스위치의 인덱스 값
-ans=[]
-while idx!=-1:
-    ans.append(s1[idx])
-    idx=parent[idx]
+    if idx == len(tails):
+        tails.append(b[i])
+        tails_idx.append(i)
+    else:
+        tails[idx] = b[i]
+        tails_idx[idx] = i
 
-#정렬 후 출력
+    # 현재 원소(i) 바로 앞에 연결될 원소의 인덱스 기록
+    if idx > 0:
+        parent[i] = tails_idx[idx - 1]
+
+# 역추적: 가장 긴 수열의 마지막 인덱스부터 거슬러 올라감
+ans = []
+curr = tails_idx[-1]
+while curr != -1:
+    ans.append(s1[curr])
+    curr = parent[curr]
+
+# 오름차순 정렬 후 출력
 ans.sort()
-print(m)
+print(len(ans))
 print(*ans)
