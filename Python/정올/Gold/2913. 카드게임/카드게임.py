@@ -1,22 +1,29 @@
+from collections import deque
 import sys
+sys.setrecursionlimit(5000)
 
-input = sys.stdin.readline
+def dfs(l,r):
+    global ans
+    if l>=N or r>= N:
+        return 0
+    if memo[l][r]!=-1:
+        return memo[l][r]
 
-N = int(input())
-L = list(map(int, input().split()))
-R = list(map(int, input().split()))
-
-# 남은 카드 개수를 인덱스로 쓰기 위해 뒤집기
-L.reverse()
-R.reverse()
-
-dp = [[0] * (N + 1) for _ in range(N + 1)]
-
-for i in range(1, N + 1):
-  for j in range(1, N + 1):
-    if L[i - 1] > R[j - 1]:
-      dp[i][j] = dp[i][j - 1] + R[j - 1]
+    if L[l]>R[r]:
+        rtn = dfs(l,r+1) + R[r]
     else:
-      dp[i][j] = max(dp[i - 1][j - 1], dp[i - 1][j])
+        rtn = max(dfs(l+1,r), dfs(l+1,r+1) )
 
-print(dp[N][N])
+    memo[l][r]=rtn
+    return rtn
+
+N=int(input())
+
+L=list(map(int,input().split()))
+R=list(map(int,input().split()))
+
+memo = [[-1] * N for _ in range(N)]
+# print(LQ,RQ)
+
+
+print(dfs(0,0))
